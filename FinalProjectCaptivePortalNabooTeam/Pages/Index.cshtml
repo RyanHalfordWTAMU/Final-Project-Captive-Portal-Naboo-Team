@@ -1,0 +1,48 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "WTAMU Guest Wi-Fi";
+}
+
+<main>
+    <h1>WTAMU Guest Wi-Fi</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Feedback))
+    {
+        <p role="status">@Model.Feedback</p>
+    }
+
+    <form method="post">
+        <label for="email">Email address</label>
+        <input id="email" name="Email" type="email" value="@Model.Email" required />
+
+        <label>
+            <input name="TermsAccepted" type="checkbox" value="true" required />
+            I accept the acceptable-use terms.
+        </label>
+
+        <button type="submit">Continue</button>
+    </form>
+
+    @if (Model.Advertisements.Count > 0)
+    {
+        <section aria-label="University advertisements">
+            @foreach (var advertisement in Model.Advertisements)
+            {
+                <article>
+                    @if (!string.IsNullOrWhiteSpace(advertisement.ImageReference))
+                    {
+                        <img src="@advertisement.ImageReference"
+                             alt="@advertisement.AlternateText"
+                             style="max-width: 300px;" />
+                    }
+                    <h2>@advertisement.Name</h2>
+                    @if (!string.IsNullOrWhiteSpace(advertisement.Description))
+                    {
+                        <p>@advertisement.Description</p>
+                    }
+                </article>
+            }
+        </section>
+    }
+</main>

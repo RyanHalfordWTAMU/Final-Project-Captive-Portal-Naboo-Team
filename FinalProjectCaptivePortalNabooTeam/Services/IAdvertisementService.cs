@@ -1,0 +1,20 @@
+using FinalProjectCaptivePortalNabooTeam.Models;
+
+namespace FinalProjectCaptivePortalNabooTeam.Services;
+
+public interface IAdvertisementService
+{
+    Task<IReadOnlyList<Advertisement>> GetActiveAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Advertisement>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<Advertisement> AddAsync(
+        string name,
+        string imageReference,
+        string? description = null,
+        string? alternateText = null,
+        bool isActive = true,
+        CancellationToken cancellationToken = default);
+    Task<bool> SetActiveAsync(
+        int id,
+        bool isActive,
+        CancellationToken cancellationToken = default);
+}
