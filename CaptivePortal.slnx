@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FinalProjectCaptivePortalNabooTeam.Tests/FinalProjectCaptivePortalNabooTeam.Tests.csproj" />
+  <Project Path="FinalProjectCaptivePortalNabooTeam/FinalProjectCaptivePortalNabooTeam.csproj" />
+</Solution>

@@ -1,0 +1,6 @@
+<svg xmlns="http://http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#5f0f3f"/>
+  <rect x="40" y="60" width="520" height="240" rx="12" fill="#ffffff"/>
+  <text x="300" y="170" text-anchor="middle" font-family="Arial" font-size="34" fill="#5f0f3f">WTAMU</text>
+  <text x="300" y="220" text-anchor="middle" font-family="Arial" font-size="22" fill="#333333">University Advertisement</text>
+</svg>
