@@ -19,6 +19,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 });
 builder.Services.AddScoped<IGuestSubmissionService, GuestSubmissionService>();
 builder.Services.AddScoped<IAdvertisementService, AdvertisementService>();
+var adsDirectory = builder.Configuration["Storage:AdsPath"] ?? "App_Data/ads";
+builder.Services.AddSingleton(new AdImageStorage(
+    Path.GetFullPath(adsDirectory, builder.Environment.ContentRootPath)));
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -53,5 +56,29 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
+app.MapGet(PortalContract.Routes.AdImages + "/{file}", async (
+    string file, ApplicationDbContext db, AdImageStorage storage, HttpContext http,
+    CancellationToken cancellationToken) =>
+{
+    var contentType = await db.Advertisements.AsNoTracking()
+        .Where(ad => ad.StoredFileName == file)
+        .Select(ad => ad.ContentType)
+        .SingleOrDefaultAsync(cancellationToken);
+    if (contentType is not ("image/png" or "image/gif") ||
+        !Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out _) ||
+        file != Path.GetFileName(file))
+    {
+        return Results.NotFound();
+    }
+
+    var path = Path.Combine(storage.DirectoryPath, file);
+    if (!File.Exists(path))
+    {
+        return Results.NotFound();
+    }
+
+    http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    return Results.File(path, contentType);
+});
 
 app.Run();

@@ -4,3 +4,5 @@
 *.db
 *.db-shm
 *.db-wal
+
+/FinalProjectCaptivePortalNabooTeam/App_Data/ads/
