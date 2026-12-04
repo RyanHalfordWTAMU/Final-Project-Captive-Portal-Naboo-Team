@@ -1,0 +1,47 @@
+@page
+@model FinalProjectCaptivePortalNabooTeam.Pages.Admin.AdsModel
+@{
+    ViewData["Title"] = "Upload Advertisements";
+}
+
+<main>
+    <h1>Upload Advertisements</h1>
+
+    @if (Model.SavedAd is { } ad)
+    {
+        <p role="status">Saved @ad.Name. Status: @(ad.IsActive ? "Active" : "Inactive").</p>
+        <img src="@ad.ImageReference" alt="@ad.AlternateText" style="max-width: 320px; height: auto;" />
+        @if (ad.LinkUrl is not null)
+        {
+            <p><a href="@ad.LinkUrl">Click-through URL</a></p>
+        }
+    }
+
+    <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+        <div asp-validation-summary="All" role="alert"></div>
+
+        <div>
+            <label asp-for="Title"></label>
+            <input asp-for="Title" required />
+        </div>
+
+        <div>
+            <label asp-for="Image"></label>
+            <input asp-for="Image" type="file" accept="image/png,image/gif"
+                   aria-describedby="image-rules" required />
+            <p id="image-rules">Provisional rules: PNG or GIF, up to 5 MB and 4000 × 4000 pixels.</p>
+        </div>
+
+        <div>
+            <label asp-for="LinkUrl"></label>
+            <input asp-for="LinkUrl" type="url" />
+        </div>
+
+        <div>
+            <input asp-for="ActivateNow" />
+            <label asp-for="ActivateNow"></label>
+        </div>
+
+        <button type="submit">Upload advertisement</button>
+    </form>
+</main>

@@ -1,10 +1,14 @@
+using FinalProjectCaptivePortalNabooTeam.Contracts;
 using FinalProjectCaptivePortalNabooTeam.Data;
 using FinalProjectCaptivePortalNabooTeam.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinalProjectCaptivePortalNabooTeam.Services;
 
-public sealed class AdvertisementService(ApplicationDbContext db) : IAdvertisementService
+public sealed class AdvertisementService(
+    ApplicationDbContext db,
+    AdImageStorage storage,
+    ILogger<AdvertisementService> logger) : IAdvertisementService
 {
     public async Task<IReadOnlyList<Advertisement>> GetActiveAsync(
         CancellationToken cancellationToken = default)
@@ -23,6 +27,123 @@ public sealed class AdvertisementService(ApplicationDbContext db) : IAdvertiseme
             .AsNoTracking()
             .OrderByDescending(x => x.CreatedAtUtc)
             .ToListAsync(cancellationToken);
+    }
+
+    public Task<Advertisement?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
+        db.Advertisements.AsNoTracking().SingleOrDefaultAsync(ad => ad.Id == id, cancellationToken);
+
+    public async Task<AdUploadResult> UploadAsync(
+        AdUpload upload, CancellationToken cancellationToken = default)
+    {
+        var title = upload.Title.Trim();
+        var link = string.IsNullOrWhiteSpace(upload.LinkUrl) ? null : upload.LinkUrl.Trim();
+        if (title.Length is 0 or > PortalContract.AdUploadRules.MaxTitleLength)
+        {
+            return new(false, Error: "Enter a title of 100 characters or fewer.");
+        }
+
+        if (link?.Length > PortalContract.AdUploadRules.MaxLinkLength ||
+            !PortalContract.AdUploadRules.IsValidLink(link))
+        {
+            return new(false, Error: "Enter an absolute HTTP or HTTPS URL of 500 characters or fewer.");
+        }
+
+        if (upload.Content.Length is 0 or > PortalContract.AdUploadRules.MaxAdBytes)
+        {
+            return new(false, Error: "Choose a non-empty image up to 5 MB.");
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var image = AdImageInspector.Inspect(upload.Content);
+        if (image is null)
+        {
+            return new(false, Error: "Choose a valid PNG or GIF up to 4000 × 4000 pixels. Complex animations may exceed decoding limits.");
+        }
+
+        var fileName = $"{Guid.NewGuid():N}{image.Extension}";
+        var finalPath = Path.Combine(storage.DirectoryPath, fileName);
+        var stagedPath = finalPath + ".tmp";
+        var advertisement = new Advertisement
+        {
+            Name = title,
+            AlternateText = title,
+            ImageReference = $"{PortalContract.Routes.AdImages}/{fileName}",
+            LinkUrl = link,
+            StoredFileName = fileName,
+            ContentType = image.ContentType,
+            Width = image.Width,
+            Height = image.Height,
+            IsActive = upload.ActivateNow
+        };
+
+        try
+        {
+            Directory.CreateDirectory(storage.DirectoryPath);
+            await File.WriteAllBytesAsync(stagedPath, upload.Content, cancellationToken);
+            File.Move(stagedPath, finalPath);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(error, "Could not store advertisement image {FileName}.", fileName);
+            return new(false, Error: "The image could not be stored. Try again.");
+        }
+        finally
+        {
+            DeleteUploadFile(stagedPath);
+        }
+
+        try
+        {
+            db.Advertisements.Add(advertisement);
+            await db.SaveChangesAsync(cancellationToken);
+            return new(true, advertisement);
+        }
+        catch (Exception error)
+        {
+            db.Entry(advertisement).State = EntityState.Detached;
+            // A failed or canceled save can leave its commit outcome uncertain.
+            var persisted = await CheckUploadCommitAsync(fileName);
+            if (persisted is not null)
+            {
+                return new(true, persisted);
+            }
+
+            DeleteUploadFile(finalPath);
+            if (error is not DbUpdateException)
+            {
+                throw;
+            }
+
+            logger.LogError(error, "Could not save advertisement for {FileName}.", fileName);
+            return new(false, Error: "The advertisement could not be saved. Try again.");
+        }
+    }
+
+    private async Task<Advertisement?> CheckUploadCommitAsync(string fileName)
+    {
+        try
+        {
+            return await db.Advertisements.AsNoTracking()
+                .SingleOrDefaultAsync(ad => ad.StoredFileName == fileName, CancellationToken.None);
+        }
+        catch (Exception error)
+        {
+            // Preserve the file if the database cannot confirm whether it has a matching row.
+            logger.LogError(error, "Could not confirm the database outcome for advertisement image {FileName}.", fileName);
+            throw;
+        }
+    }
+
+    private void DeleteUploadFile(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(error, "Could not clean up advertisement image {Path}.", path);
+        }
     }
 
     public async Task<Advertisement> AddAsync(

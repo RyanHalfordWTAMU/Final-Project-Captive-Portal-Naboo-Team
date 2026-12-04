@@ -2,6 +2,7 @@ using FinalProjectCaptivePortalNabooTeam.Data;
 using FinalProjectCaptivePortalNabooTeam.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FinalProjectCaptivePortalNabooTeam.Tests;
 
@@ -49,7 +50,8 @@ public sealed class DataServiceTests
     {
         await using var connection = OpenInMemoryConnection();
         await using var db = await CreateContextAsync(connection);
-        var service = new AdvertisementService(db);
+        var service = new AdvertisementService(db, new AdImageStorage(Path.GetTempPath()),
+            NullLogger<AdvertisementService>.Instance);
 
         var advertisement = await service.AddAsync(
             "Campus Event",
