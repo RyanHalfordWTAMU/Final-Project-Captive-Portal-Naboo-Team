@@ -31,6 +31,15 @@ Active advertisements are exposed through `GetActiveAsync()`. The service return
 
 Submission retrieval, export, and advertisement administration must be protected by the team's existing administrator authorization system. The data services intentionally do not grant or imply authorization.
 
+The admin sign-in uses one preconfigured admin account; public account registration is intentionally not available. Configure both credentials with .NET User Secrets before starting the application:
+
+```powershell
+dotnet user-secrets set "Admin:Username" "portal-admin" --project .\FinalProjectCaptivePortalNabooTeam\FinalProjectCaptivePortalNabooTeam.csproj
+dotnet user-secrets set "Admin:Password" "<choose-a-password-of-at-least-12-characters>" --project .\FinalProjectCaptivePortalNabooTeam\FinalProjectCaptivePortalNabooTeam.csproj
+```
+
+On startup, if no admin account exists yet, the configured username and a framework-generated password hash are saved in the SQLite database. The password itself is not stored. These credentials seed the account once; changing the secrets after an account has been saved does not overwrite that account. Set the credentials in the deployment environment in production, and keep the SQLite database persistent. If no admin account has been seeded and credentials are omitted, guest functionality remains available but admin sign-in cannot succeed.
+
 ## Database Commands
 
 ```powershell

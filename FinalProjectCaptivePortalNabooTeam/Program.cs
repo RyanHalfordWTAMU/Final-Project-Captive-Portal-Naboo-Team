@@ -3,6 +3,8 @@ using FinalProjectCaptivePortalNabooTeam.Services;
 using Microsoft.EntityFrameworkCore;
 using FinalProjectCaptivePortalNabooTeam.Contracts;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using FinalProjectCaptivePortalNabooTeam.Models;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,16 +21,26 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 });
 builder.Services.AddScoped<IGuestSubmissionService, GuestSubmissionService>();
 builder.Services.AddScoped<IAdvertisementService, AdvertisementService>();
+2-pbi-1-admin-sign-in-and-sign-out-issue-description
+builder.Services.AddScoped<IAdminCredentialService, AdminCredentialService>();
+builder.Services.AddScoped<IPasswordHasher<AdminAccount>, PasswordHasher<AdminAccount>>();
+=======
 var adsDirectory = builder.Configuration["Storage:AdsPath"] ?? "App_Data/ads";
 builder.Services.AddSingleton(new AdImageStorage(
     Path.GetFullPath(adsDirectory, builder.Environment.ContentRootPath)));
+main
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.Cookie.Name = PortalContract.AuthNames.AdminCookie;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.LoginPath = PortalContract.Routes.AdminLogin;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
     });
 
 builder.Services.AddAuthorization(options =>
@@ -44,6 +56,27 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
     await DatabaseSeeder.SeedAsync(db);
+
+    var adminUsername = app.Configuration["Admin:Username"];
+    var adminPassword = app.Configuration["Admin:Password"];
+    if (string.IsNullOrWhiteSpace(adminUsername) && string.IsNullOrWhiteSpace(adminPassword))
+    {
+        if (!await db.AdminAccounts.AnyAsync())
+        {
+            app.Logger.LogWarning(
+                "No admin account is configured. Set Admin:Username and Admin:Password before the first admin sign-in.");
+        }
+    }
+    else if (string.IsNullOrWhiteSpace(adminUsername) || string.IsNullOrWhiteSpace(adminPassword))
+    {
+        throw new InvalidOperationException(
+            "Both Admin:Username and Admin:Password must be configured together.");
+    }
+    else
+    {
+        var adminCredentials = scope.ServiceProvider.GetRequiredService<IAdminCredentialService>();
+        await adminCredentials.SeedConfiguredAdminAsync(adminUsername, adminPassword);
+    }
 }
 
 if (!app.Environment.IsDevelopment())
