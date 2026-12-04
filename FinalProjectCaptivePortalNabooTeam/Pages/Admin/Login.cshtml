@@ -1,0 +1,28 @@
+@page
+@model FinalProjectCaptivePortalNabooTeam.Pages.Admin.LoginModel
+@{
+    ViewData["Title"] = "Admin Sign In";
+}
+
+<main>
+    <h1>Admin Sign In</h1>
+
+    <form method="post">
+        <div asp-validation-summary="All" role="alert"></div>
+
+        <input asp-for="ReturnUrl" type="hidden" />
+
+        <div>
+            <label asp-for="Username">Username</label>
+            <input asp-for="Username" autocomplete="username" required />
+        </div>
+
+        <div>
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" type="password"
+                   autocomplete="current-password" required />
+        </div>
+
+        <button type="submit">Sign in</button>
+    </form>
+</main>
