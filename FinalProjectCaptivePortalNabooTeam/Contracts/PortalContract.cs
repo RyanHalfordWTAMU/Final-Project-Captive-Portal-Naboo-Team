@@ -8,6 +8,24 @@ public static class PortalContract
         public const string AdminHome = "/Admin";
         public const string AdminLogin = "/Admin/Login";
         public const string AdminLogout = "/Admin/Logout";
+        public const string AdminAds = "/Admin/Ads";
+        public const string AdImages = "/uploads/ads";
+    }
+
+    public static class AdUploadRules
+    {
+        public const int MaxTitleLength = 100;
+        public const int MaxLinkLength = 500;
+
+        // Provisional until the product owner approves the upload limits.
+        public const int MaxAdBytes = 5 * 1024 * 1024;
+        public const int MaxAdDimension = 4000;
+
+        public static bool IsValidLink(string? link) =>
+            string.IsNullOrWhiteSpace(link) ||
+            (Uri.TryCreate(link, UriKind.Absolute, out var uri) &&
+             (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
+             !string.IsNullOrEmpty(uri.Host));
     }
 
     public static class AuthNames
@@ -21,5 +39,6 @@ public static class PortalContract
     {
         public const string AdminHome = "/Admin/Index";
         public const string AdminLogout = "/Admin/Logout";
+        public const string AdminAds = "/Admin/Ads";
     }
 }
