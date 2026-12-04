@@ -8,6 +8,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 {
     public DbSet<GuestSubmission> GuestSubmissions => Set<GuestSubmission>();
     public DbSet<Advertisement> Advertisements => Set<Advertisement>();
+    public DbSet<AdminAccount> AdminAccounts => Set<AdminAccount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +29,14 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             entity.Property(x => x.AlternateText).HasMaxLength(500);
             entity.Property(x => x.CreatedAtUtc).IsRequired();
             entity.HasIndex(x => x.IsActive);
+        });
+
+        modelBuilder.Entity<AdminAccount>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Username).IsRequired().HasMaxLength(100);
+            entity.Property(x => x.PasswordHash).IsRequired();
+            entity.HasIndex(x => x.Username).IsUnique();
         });
     }
 }

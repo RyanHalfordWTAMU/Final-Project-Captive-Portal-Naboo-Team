@@ -17,6 +17,29 @@ namespace FinalProjectCaptivePortalNabooTeam.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.1");
 
+            modelBuilder.Entity("FinalProjectCaptivePortalNabooTeam.Models.AdminAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("AdminAccounts");
+                });
+
             modelBuilder.Entity("FinalProjectCaptivePortalNabooTeam.Models.Advertisement", b =>
                 {
                     b.Property<int>("Id")
