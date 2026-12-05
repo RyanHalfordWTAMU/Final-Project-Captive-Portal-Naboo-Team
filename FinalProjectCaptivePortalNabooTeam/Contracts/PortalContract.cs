@@ -9,6 +9,9 @@ public static class PortalContract
         public const string AdminLogin = "/Admin/Login";
         public const string AdminLogout = "/Admin/Logout";
         public const string AdminAds = "/Admin/Ads";
+        public const string AdminEmails = "/Admin/Subscribers";
+        public const string EmailCsvDownload = AdminEmails + "?handler=" + DownloadHandler;
+        public const string DownloadHandler = "Download";
         public const string AdImages = "/uploads/ads";
     }
 
@@ -40,5 +43,15 @@ public static class PortalContract
         public const string AdminHome = "/Admin/Index";
         public const string AdminLogout = "/Admin/Logout";
         public const string AdminAds = "/Admin/Ads";
+        public const string AdminEmails = Routes.AdminEmails;
+    }
+
+    public static class EmailExportColumns
+    {
+        public static IReadOnlyList<string> All { get; } = Array.AsReadOnly(new[]
+        {
+            "Email", "Venue", "TermsVersion", "TermsAcceptedAtUtc",
+            "FirstSeenUtc", "LastSeenUtc", "VisitCount"
+        });
     }
 }
