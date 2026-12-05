@@ -54,6 +54,9 @@ public sealed class GuestSubmissionService(ApplicationDbContext db) : IGuestSubm
             .ToListAsync(cancellationToken);
     }
 
+    public Task<int> GetCountAsync(CancellationToken cancellationToken = default) =>
+        db.GuestSubmissions.CountAsync(cancellationToken);
+
     public async Task<IReadOnlyList<GuestSubmissionExportRecord>> GetExportRecordsAsync(
         CancellationToken cancellationToken = default)
     {

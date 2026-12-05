@@ -1,5 +1,6 @@
 @page
 @model IndexModel
+@using FinalProjectCaptivePortalNabooTeam.Contracts
 @{
     ViewData["Title"] = "WTAMU Guest Wi-Fi";
 }
@@ -23,6 +24,8 @@
 
         <button type="submit">Continue</button>
     </form>
+
+    <p><a asp-page="@PortalContract.PageNames.AdminHome">Admin Dashboard</a></p>
 
     @if (Model.Advertisements.Count > 0)
     {

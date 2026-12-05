@@ -1,7 +1,25 @@
 @page
+@model FinalProjectCaptivePortalNabooTeam.Pages.Admin.DashboardModel
 @using FinalProjectCaptivePortalNabooTeam.Contracts
 @{
     ViewData[PortalContract.ViewDataKeys.Title] = "Admin Dashboard";
 }
 
 <h1>Admin Dashboard</h1>
+
+<div class="dashboard-cards">
+    <section class="dashboard-card">
+        <h2>Advertisements</h2>
+        <p>Active: @Model.ActiveAds<br />Inactive: @Model.InactiveAds</p>
+        <a asp-page="@PortalContract.PageNames.AdminAds">Manage ads</a>
+    </section>
+    <section class="dashboard-card">
+        <h2>Guest submissions</h2>
+        <p>Total: @Model.TotalSubmissions</p>
+        <a asp-page="@PortalContract.PageNames.AdminEmails">View subscribers</a>
+    </section>
+    <section class="dashboard-card">
+        <h2>Guest portal</h2>
+        <a asp-page="@PortalContract.PageNames.GuestHome">Open guest portal</a>
+    </section>
+</div>

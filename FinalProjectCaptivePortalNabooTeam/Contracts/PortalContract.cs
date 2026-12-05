@@ -63,6 +63,7 @@ public static class PortalContract
 
     public static class PageNames
     {
+        public const string GuestHome = "/Index";
         public const string AdminHome = "/Admin/Index";
         public const string AdminLogout = "/Admin/Logout";
         public const string AdminAds = "/Admin/Ads";

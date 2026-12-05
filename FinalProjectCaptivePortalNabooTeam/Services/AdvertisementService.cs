@@ -29,6 +29,17 @@ public sealed class AdvertisementService(
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<(int Active, int Inactive)> GetCountsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var counts = await db.Advertisements
+            .GroupBy(ad => ad.IsActive)
+            .Select(group => new { IsActive = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(group => group.IsActive, group => group.Count, cancellationToken);
+
+        return (counts.GetValueOrDefault(true), counts.GetValueOrDefault(false));
+    }
+
     public Task<Advertisement?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
         db.Advertisements.AsNoTracking().SingleOrDefaultAsync(ad => ad.Id == id, cancellationToken);
 
