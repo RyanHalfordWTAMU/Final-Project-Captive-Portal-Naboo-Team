@@ -40,6 +40,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Username).IsRequired().HasMaxLength(100);
             entity.Property(x => x.PasswordHash).IsRequired();
+            entity.Property(x => x.FailedLoginCount).IsConcurrencyToken();
+            entity.Property(x => x.LockoutEndUtc).IsConcurrencyToken();
             entity.HasIndex(x => x.Username).IsUnique();
         });
     }
