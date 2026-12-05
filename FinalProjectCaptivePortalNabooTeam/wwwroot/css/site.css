@@ -131,3 +131,24 @@
 .admin .validation-summary-valid {
     display: none;
 }
+
+.dashboard-cards {
+    display: grid;
+    gap: 1rem;
+}
+
+.dashboard-card {
+    padding: 1rem;
+    border: 1px solid var(--wt-maroon);
+    border-radius: .25rem;
+}
+
+.dashboard-card h2 {
+    margin-block-start: 0;
+}
+
+@media (min-width: 48rem) {
+    .dashboard-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
