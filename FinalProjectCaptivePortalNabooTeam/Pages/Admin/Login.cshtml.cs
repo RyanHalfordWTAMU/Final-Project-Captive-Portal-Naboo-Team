@@ -48,9 +48,18 @@ public sealed class LoginModel(IAdminCredentialService adminCredentials) : PageM
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
 
-        return LocalRedirect(
-            !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
-                ? ReturnUrl
-                : PortalContract.Routes.AdminHome);
+        if (ReturnUrl is null || !Url.IsLocalUrl(ReturnUrl))
+        {
+            return LocalRedirect(PortalContract.Routes.AdminHome);
+        }
+
+        var logoutPath = Url.Content("~" + PortalContract.Routes.AdminLogout);
+        if (Uri.TryCreate(new Uri("https://localhost"), Url.Content(ReturnUrl), out var target) &&
+            string.Equals(target.LocalPath.TrimEnd('/'), logoutPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return LocalRedirect(PortalContract.Routes.AdminHome);
+        }
+
+        return LocalRedirect(ReturnUrl);
     }
 }

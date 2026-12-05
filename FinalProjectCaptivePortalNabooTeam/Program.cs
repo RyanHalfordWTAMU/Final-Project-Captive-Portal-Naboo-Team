@@ -21,14 +21,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 });
 builder.Services.AddScoped<IGuestSubmissionService, GuestSubmissionService>();
 builder.Services.AddScoped<IAdvertisementService, AdvertisementService>();
-2-pbi-1-admin-sign-in-and-sign-out-issue-description
 builder.Services.AddScoped<IAdminCredentialService, AdminCredentialService>();
 builder.Services.AddScoped<IPasswordHasher<AdminAccount>, PasswordHasher<AdminAccount>>();
-=======
+
 var adsDirectory = builder.Configuration["Storage:AdsPath"] ?? "App_Data/ads";
 builder.Services.AddSingleton(new AdImageStorage(
     Path.GetFullPath(adsDirectory, builder.Environment.ContentRootPath)));
-main
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -36,8 +34,10 @@ builder.Services
     {
         options.Cookie.Name = PortalContract.AuthNames.AdminCookie;
         options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.LoginPath = PortalContract.Routes.AdminLogin;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
