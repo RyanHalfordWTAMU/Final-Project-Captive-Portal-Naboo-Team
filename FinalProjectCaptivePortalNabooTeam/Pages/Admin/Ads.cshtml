@@ -44,4 +44,47 @@
 
         <button type="submit">Upload advertisement</button>
     </form>
+
+    <section aria-labelledby="saved-ads-heading">
+        <h2 id="saved-ads-heading">Saved advertisements</h2>
+
+        @if (Model.StatusFeedback is { } feedback)
+        {
+            <p role="status">@feedback</p>
+        }
+
+        @if (Model.SavedAds.Count == 0)
+        {
+            <p>No advertisements have been saved.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var savedAd in Model.SavedAds)
+                    {
+                        var action = savedAd.IsActive ? "Disable" : "Enable";
+                        <tr>
+                            <th scope="row">@savedAd.Name</th>
+                            <td>@(savedAd.IsActive ? "Active" : "Inactive")</td>
+                            <td>
+                                <form method="post" asp-page-handler="SetActive">
+                                    <input type="hidden" name="adId" value="@savedAd.Id" />
+                                    <input type="hidden" name="isActive" value="@(savedAd.IsActive ? "false" : "true")" />
+                                    <button type="submit" aria-label="@action @savedAd.Name">@action</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
 </main>
