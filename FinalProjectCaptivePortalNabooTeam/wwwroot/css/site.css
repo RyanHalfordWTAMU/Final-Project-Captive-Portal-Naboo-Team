@@ -52,7 +52,8 @@
 }
 
 .admin nav a,
-.admin button {
+.admin button,
+.admin-secondary-button {
     display: inline-block;
     padding: .4rem .7rem;
     border: 1px solid transparent;
@@ -69,6 +70,18 @@
 
 .admin nav button {
     border-color: currentColor;
+}
+
+.admin-secondary-button {
+    margin-block-start: 1rem;
+    border-color: currentColor;
+    background: var(--wt-white);
+    text-decoration: none;
+}
+
+.admin-content .admin-secondary-button:hover {
+    color: var(--wt-white);
+    background: var(--wt-maroon);
 }
 
 .admin button:hover,
