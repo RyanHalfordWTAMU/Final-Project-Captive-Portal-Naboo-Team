@@ -1,0 +1,133 @@
+.admin {
+    --wt-maroon: #450012;
+    --wt-white: #ffffff;
+    --wt-black: #171717;
+    --wt-maroon-hover: #5c0a20;
+    --wt-success: #1e6b34;
+    --wt-danger: #a4161a;
+    --font-brand: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+    margin: 0;
+    color: var(--wt-black);
+    background: var(--wt-white);
+    font: 1rem/1.5 var(--font-brand);
+}
+
+.admin-header {
+    color: var(--wt-white);
+    background: var(--wt-maroon);
+}
+
+.admin-header-content,
+.admin-content {
+    box-sizing: border-box;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 1rem 1.5rem;
+}
+
+.admin-header-content,
+.admin nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.admin-header-content {
+    justify-content: space-between;
+}
+
+.admin-brand {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.admin-logo {
+    display: block;
+    max-width: 15rem;
+    max-height: 3rem;
+    width: auto;
+    height: auto;
+}
+
+.admin nav a,
+.admin button {
+    display: inline-block;
+    padding: .4rem .7rem;
+    border: 1px solid transparent;
+    border-radius: .25rem;
+    color: inherit;
+    font: inherit;
+}
+
+.admin button {
+    color: var(--wt-white);
+    background: var(--wt-maroon);
+    cursor: pointer;
+}
+
+.admin nav button {
+    border-color: currentColor;
+}
+
+.admin button:hover,
+.admin nav a:hover,
+.admin nav [aria-current="page"] {
+    background: var(--wt-maroon-hover);
+}
+
+.admin nav [aria-current="page"] {
+    font-weight: 700;
+    text-decoration-thickness: .15em;
+}
+
+.admin :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.admin-content :focus-visible {
+    outline-color: var(--wt-maroon);
+}
+
+.admin-content h1,
+.admin-content h2,
+.admin-content a {
+    color: var(--wt-maroon);
+}
+
+.admin-content form > div {
+    margin-block-end: .75rem;
+}
+
+.admin-content table {
+    border-collapse: collapse;
+}
+
+.admin-content th,
+.admin-content td {
+    padding: .4rem 1rem .4rem 0;
+    text-align: left;
+}
+
+.admin-feedback {
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border: 1px solid currentColor;
+    border-inline-start-width: .3rem;
+}
+
+.admin-success {
+    color: var(--wt-success);
+}
+
+.admin-error,
+.admin .field-validation-error,
+.admin .validation-summary-errors {
+    color: var(--wt-danger);
+}
+
+.admin .validation-summary-valid {
+    display: none;
+}

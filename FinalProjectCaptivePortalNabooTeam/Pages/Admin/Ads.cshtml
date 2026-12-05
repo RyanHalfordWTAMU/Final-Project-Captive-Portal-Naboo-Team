@@ -1,90 +1,87 @@
 @page
 @model FinalProjectCaptivePortalNabooTeam.Pages.Admin.AdsModel
+@using FinalProjectCaptivePortalNabooTeam.Contracts
 @{
-    ViewData["Title"] = "Upload Advertisements";
+    ViewData[PortalContract.ViewDataKeys.Title] = "Upload Advertisements";
 }
 
-<main>
-    <h1>Upload Advertisements</h1>
+<h1>Upload Advertisements</h1>
 
-    @if (Model.SavedAd is { } ad)
+@if (Model.SavedAd is { } ad)
+{
+    <img src="@ad.ImageReference" alt="@ad.AlternateText" style="max-width: 320px; height: auto;" />
+    @if (ad.LinkUrl is not null)
     {
-        <p role="status">Saved @ad.Name. Status: @(ad.IsActive ? "Active" : "Inactive").</p>
-        <img src="@ad.ImageReference" alt="@ad.AlternateText" style="max-width: 320px; height: auto;" />
-        @if (ad.LinkUrl is not null)
-        {
-            <p><a href="@ad.LinkUrl">Click-through URL</a></p>
-        }
+        <p><a href="@ad.LinkUrl">Click-through URL</a></p>
     }
+}
 
-    <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
-        <div asp-validation-summary="All" role="alert"></div>
+<form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
 
-        <div>
-            <label asp-for="Title"></label>
-            <input asp-for="Title" required />
-        </div>
+    <div>
+        <label asp-for="Title"></label>
+        <input asp-for="Title" required />
+        <span asp-validation-for="Title"></span>
+    </div>
 
-        <div>
-            <label asp-for="Image"></label>
-            <input asp-for="Image" type="file" accept="image/png,image/gif"
-                   aria-describedby="image-rules" required />
-            <p id="image-rules">Provisional rules: PNG or GIF, up to 5 MB and 4000 × 4000 pixels.</p>
-        </div>
+    <div>
+        <label asp-for="Image"></label>
+        <input asp-for="Image" type="file" accept="image/png,image/gif"
+               aria-describedby="image-rules" required />
+        <span asp-validation-for="Image"></span>
+        <p id="image-rules">Provisional rules: PNG or GIF, up to 5 MB and 4000 × 4000 pixels.</p>
+    </div>
 
-        <div>
-            <label asp-for="LinkUrl"></label>
-            <input asp-for="LinkUrl" type="url" />
-        </div>
+    <div>
+        <label asp-for="LinkUrl"></label>
+        <input asp-for="LinkUrl" type="url" />
+        <span asp-validation-for="LinkUrl"></span>
+    </div>
 
-        <div>
-            <input asp-for="ActivateNow" />
-            <label asp-for="ActivateNow"></label>
-        </div>
+    <div>
+        <input asp-for="ActivateNow" />
+        <label asp-for="ActivateNow"></label>
+        <span asp-validation-for="ActivateNow"></span>
+    </div>
 
-        <button type="submit">Upload advertisement</button>
-    </form>
+    <button type="submit">Upload advertisement</button>
+</form>
 
-    <section aria-labelledby="saved-ads-heading">
-        <h2 id="saved-ads-heading">Saved advertisements</h2>
+<section aria-labelledby="saved-ads-heading">
+    <h2 id="saved-ads-heading">Saved advertisements</h2>
 
-        @if (Model.StatusFeedback is { } feedback)
-        {
-            <p role="status">@feedback</p>
-        }
-
-        @if (Model.SavedAds.Count == 0)
-        {
-            <p>No advertisements have been saved.</p>
-        }
-        else
-        {
-            <table>
-                <thead>
+    @if (Model.SavedAds.Count == 0)
+    {
+        <p>No advertisements have been saved.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var savedAd in Model.SavedAds)
+                {
+                    var action = savedAd.IsActive ? "Disable" : "Enable";
                     <tr>
-                        <th scope="col">Title</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Action</th>
+                        <th scope="row">@savedAd.Name</th>
+                        <td>@(savedAd.IsActive ? "Active" : "Inactive")</td>
+                        <td>
+                            <form method="post" asp-page-handler="SetActive">
+                                <input type="hidden" name="adId" value="@savedAd.Id" />
+                                <input type="hidden" name="isActive" value="@(savedAd.IsActive ? "false" : "true")" />
+                                <button type="submit" aria-label="@action @savedAd.Name">@action</button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var savedAd in Model.SavedAds)
-                    {
-                        var action = savedAd.IsActive ? "Disable" : "Enable";
-                        <tr>
-                            <th scope="row">@savedAd.Name</th>
-                            <td>@(savedAd.IsActive ? "Active" : "Inactive")</td>
-                            <td>
-                                <form method="post" asp-page-handler="SetActive">
-                                    <input type="hidden" name="adId" value="@savedAd.Id" />
-                                    <input type="hidden" name="isActive" value="@(savedAd.IsActive ? "false" : "true")" />
-                                    <button type="submit" aria-label="@action @savedAd.Name">@action</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-    </section>
-</main>
+                }
+            </tbody>
+        </table>
+    }
+</section>

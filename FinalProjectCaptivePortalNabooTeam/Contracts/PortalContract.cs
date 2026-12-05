@@ -3,6 +3,22 @@ namespace FinalProjectCaptivePortalNabooTeam.Contracts;
 
 public static class PortalContract
 {
+    public static class ConfigKeys
+    {
+        public const string BrandLogoPath = "Brand:LogoPath";
+    }
+
+    public static class TempDataKeys
+    {
+        public const string Success = "Success";
+        public const string Error = "Error";
+    }
+
+    public static class ViewDataKeys
+    {
+        public const string Title = "Title";
+    }
+
     public static class Routes
     {
         public const string AdminHome = "/Admin";
