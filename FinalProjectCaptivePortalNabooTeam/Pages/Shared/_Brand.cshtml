@@ -1,0 +1,17 @@
+@using FinalProjectCaptivePortalNabooTeam.Contracts
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@{
+    const string universityName = "West Texas A&M University";
+    var logoPath = Configuration[PortalContract.ConfigKeys.BrandLogoPath]?.Trim()
+        .TrimStart('~', '/');
+}
+@if (!string.IsNullOrEmpty(logoPath) &&
+    HostEnvironment.WebRootFileProvider.GetFileInfo(logoPath) is { Exists: true, IsDirectory: false })
+{
+    <img class="admin-logo" src="@Url.Content("~/" + logoPath)" alt="@universityName" />
+}
+else
+{
+    <span class="admin-brand">@universityName</span>
+}

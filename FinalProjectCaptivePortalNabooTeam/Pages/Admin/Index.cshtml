@@ -1,16 +1,7 @@
 @page
 @using FinalProjectCaptivePortalNabooTeam.Contracts
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData[PortalContract.ViewDataKeys.Title] = "Admin Dashboard";
 }
 
-<main>
-    <h1>Admin Dashboard</h1>
-
-    <a asp-page="@PortalContract.PageNames.AdminAds">Upload advertisements</a>
-    <a asp-page="@PortalContract.PageNames.AdminEmails">Subscribers</a>
-
-    <form method="post" asp-page="@PortalContract.PageNames.AdminLogout">
-        <button type="submit">Sign out</button>
-    </form>
-</main>
+<h1>Admin Dashboard</h1>

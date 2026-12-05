@@ -34,9 +34,6 @@ public sealed class AdsModel(IAdvertisementService advertisements) : PageModel
     [TempData]
     public int? SavedAdId { get; set; }
 
-    [TempData]
-    public string? StatusFeedback { get; set; }
-
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         SavedAds = await advertisements.GetAllAsync(cancellationToken);
@@ -52,15 +49,16 @@ public sealed class AdsModel(IAdvertisementService advertisements) : PageModel
     {
         if (adId is not > 0 || isActive is not bool desiredStatus)
         {
-            StatusFeedback = "Choose a valid advertisement and status.";
+            TempData[PortalContract.TempDataKeys.Error] = "Choose a valid advertisement and status.";
         }
         else if (await advertisements.SetActiveAsync(adId.Value, desiredStatus, cancellationToken))
         {
-            StatusFeedback = desiredStatus ? "Advertisement enabled." : "Advertisement disabled.";
+            TempData[PortalContract.TempDataKeys.Success] =
+                desiredStatus ? "Advertisement enabled." : "Advertisement disabled.";
         }
         else
         {
-            StatusFeedback = "That advertisement no longer exists.";
+            TempData[PortalContract.TempDataKeys.Error] = "That advertisement no longer exists.";
         }
 
         return RedirectToPage(PortalContract.PageNames.AdminAds);
@@ -84,6 +82,7 @@ public sealed class AdsModel(IAdvertisementService advertisements) : PageModel
 
         if (!ModelState.IsValid)
         {
+            TempData[PortalContract.TempDataKeys.Error] = "The advertisement could not be saved. Check the highlighted fields.";
             SavedAds = await advertisements.GetAllAsync(cancellationToken);
             return Page();
         }
@@ -94,12 +93,14 @@ public sealed class AdsModel(IAdvertisementService advertisements) : PageModel
             new AdUpload(Title!, LinkUrl, content.ToArray(), ActivateNow), cancellationToken);
         if (!result.Success || result.Ad is null)
         {
-            ModelState.AddModelError(string.Empty, result.Error ?? "The advertisement could not be saved.");
+            TempData[PortalContract.TempDataKeys.Error] = result.Error ?? "The advertisement could not be saved.";
             SavedAds = await advertisements.GetAllAsync(cancellationToken);
             return Page();
         }
 
         SavedAdId = result.Ad.Id;
+        TempData[PortalContract.TempDataKeys.Success] =
+            $"Saved {result.Ad.Name}. Status: {(result.Ad.IsActive ? "Active" : "Inactive")}.";
         return RedirectToPage(PortalContract.PageNames.AdminAds);
     }
 }
