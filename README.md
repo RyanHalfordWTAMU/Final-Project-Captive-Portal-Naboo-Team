@@ -23,7 +23,11 @@ Guest submissions require:
 - Accepted acceptable-use terms
 - Separate optional recruitment-marketing consent
 
-The shared submission service exposes export-ready records through `GetExportRecordsAsync()`. CSV or Excel generation remains a dependency for the Admin Dashboard.
+### Guest email export (FR-08 prototype)
+
+The Admin Dashboard links to Subscribers, where an admin can download a UTF-8 CSV with a BOM. The export uses `GetExportRecordsAsync()` and includes all stored submissions, including repeat emails, sorted by email. The Subscribers page and direct download use the existing `AdminOnly` policy.
+
+The Shared Contract §5 column order is `Email`, `Venue`, `TermsVersion`, `TermsAcceptedAtUtc`, `FirstSeenUtc`, `LastSeenUtc`, `VisitCount`. The provisional mapping fills `Email` and `TermsAcceptedAtUtc` from stored submissions. An absent acceptance timestamp and the five unavailable fields are blank. The final format, fields, and date filtering remain product-owner decisions.
 
 Active advertisements are exposed through `GetActiveAsync()`. The service returns all active advertisements in reverse creation-time order; product-owner selection behavior is not assumed.
 

@@ -1,0 +1,14 @@
+@page
+@model FinalProjectCaptivePortalNabooTeam.Pages.Admin.SubscribersModel
+@using FinalProjectCaptivePortalNabooTeam.Contracts
+@{
+    ViewData["Title"] = "Subscribers";
+}
+
+<main>
+    <h1>Subscribers</h1>
+    <form method="get" asp-page="@PortalContract.PageNames.AdminEmails">
+        <button type="submit" name="handler" value="@PortalContract.Routes.DownloadHandler">Download CSV</button>
+    </form>
+    <a asp-page="@PortalContract.PageNames.AdminHome">Back to dashboard</a>
+</main>

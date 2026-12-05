@@ -20,6 +20,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString);
 });
 builder.Services.AddScoped<IGuestSubmissionService, GuestSubmissionService>();
+builder.Services.AddSingleton<IEmailExportService, CsvEmailExportService>();
 builder.Services.AddScoped<IAdvertisementService, AdvertisementService>();
 builder.Services.AddScoped<IAdminCredentialService, AdminCredentialService>();
 builder.Services.AddScoped<IPasswordHasher<AdminAccount>, PasswordHasher<AdminAccount>>();
