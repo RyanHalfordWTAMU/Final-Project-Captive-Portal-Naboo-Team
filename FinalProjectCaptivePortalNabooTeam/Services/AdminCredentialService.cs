@@ -1,3 +1,4 @@
+using FinalProjectCaptivePortalNabooTeam.Contracts;
 using FinalProjectCaptivePortalNabooTeam.Data;
 using FinalProjectCaptivePortalNabooTeam.Models;
 using Microsoft.AspNetCore.Identity;
@@ -7,7 +8,8 @@ namespace FinalProjectCaptivePortalNabooTeam.Services;
 
 public sealed class AdminCredentialService(
     ApplicationDbContext db,
-    IPasswordHasher<AdminAccount> passwordHasher) : IAdminCredentialService
+    IPasswordHasher<AdminAccount> passwordHasher,
+    TimeProvider clock) : IAdminCredentialService
 {
     public async Task SeedConfiguredAdminAsync(
         string username,
@@ -55,19 +57,54 @@ public sealed class AdminCredentialService(
             return false;
         }
 
-        var result = passwordHasher.VerifyHashedPassword(account, account.PasswordHash, password);
-        if (result == PasswordVerificationResult.Failed)
+        var entry = db.Entry(account);
+        while (entry.State != EntityState.Detached)
         {
-            return false;
+            var now = clock.GetUtcNow().UtcDateTime;
+            if (account.LockoutEndUtc > now)
+            {
+                return false;
+            }
+
+            if (account.LockoutEndUtc.HasValue)
+            {
+                account.FailedLoginCount = 0;
+                account.LockoutEndUtc = null;
+            }
+
+            var result = passwordHasher.VerifyHashedPassword(account, account.PasswordHash, password);
+            if (result == PasswordVerificationResult.Failed)
+            {
+                account.FailedLoginCount++;
+                if (account.FailedLoginCount >= PortalContract.LoginLimits.MaxFailedLogins)
+                {
+                    account.LockoutEndUtc = now.AddMinutes(PortalContract.LoginLimits.LockoutMinutes);
+                }
+            }
+            else
+            {
+                account.FailedLoginCount = 0;
+                if (result == PasswordVerificationResult.SuccessRehashNeeded)
+                {
+                    account.PasswordHash = passwordHasher.HashPassword(account, password);
+                }
+            }
+
+            // Check concurrency even when a successful login leaves the count at zero.
+            entry.Property(item => item.FailedLoginCount).IsModified = true;
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                return result != PasswordVerificationResult.Failed;
+            }
+            catch (DbUpdateConcurrencyException exception)
+                when (exception.Entries.All(conflict => ReferenceEquals(conflict.Entity, account)))
+            {
+                await entry.ReloadAsync(cancellationToken);
+            }
         }
 
-        if (result == PasswordVerificationResult.SuccessRehashNeeded)
-        {
-            account.PasswordHash = passwordHasher.HashPassword(account, password);
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
-        return true;
+        return false;
     }
 
     private static string NormalizeUsername(string username) =>

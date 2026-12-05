@@ -38,6 +38,13 @@ public static class PortalContract
         public const string AdminPolicy = "AdminOnly";
     }
 
+    public static class LoginLimits
+    {
+        public const int RequestsPerMinute = 10;
+        public const int MaxFailedLogins = 5;
+        public const int LockoutMinutes = 15;
+    }
+
     public static class PageNames
     {
         public const string AdminHome = "/Admin/Index";

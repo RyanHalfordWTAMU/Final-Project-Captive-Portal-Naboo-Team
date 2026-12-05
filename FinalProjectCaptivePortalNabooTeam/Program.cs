@@ -5,6 +5,8 @@ using FinalProjectCaptivePortalNabooTeam.Contracts;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using FinalProjectCaptivePortalNabooTeam.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,35 @@ builder.Services.AddSingleton<IEmailExportService, CsvEmailExportService>();
 builder.Services.AddScoped<IAdvertisementService, AdvertisementService>();
 builder.Services.AddScoped<IAdminCredentialService, AdminCredentialService>();
 builder.Services.AddScoped<IPasswordHasher<AdminAccount>, PasswordHasher<AdminAccount>>();
+builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+    {
+        var page = context.GetEndpoint()?.Metadata.GetMetadata<PageActionDescriptor>();
+        if (!HttpMethods.IsPost(context.Request.Method) ||
+            page?.ViewEnginePath != PortalContract.Routes.AdminLogin)
+        {
+            return RateLimitPartition.GetNoLimiter("other-requests");
+        }
+
+        var address = context.Connection.RemoteIpAddress;
+        if (address?.IsIPv4MappedToIPv6 == true)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return RateLimitPartition.GetFixedWindowLimiter(address?.ToString() ?? "unknown-ip",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = PortalContract.LoginLimits.RequestsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+});
 
 var adsDirectory = builder.Configuration["Storage:AdsPath"] ?? "App_Data/ads";
 builder.Services.AddSingleton(new AdImageStorage(
@@ -87,6 +118,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
