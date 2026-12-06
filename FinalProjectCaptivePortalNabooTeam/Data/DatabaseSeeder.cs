@@ -12,9 +12,9 @@ public static class DatabaseSeeder
             db.Advertisements.Add(new Advertisement
             {
                 Name = "WTAMU Campus",
-                ImageReference = "/images/wtamu-campus-placeholder.svg",
+                ImageReference = "/images/WTAMU-Campus.png",
                 Description = "Discover life and learning at West Texas A&M University.",
-                AlternateText = "West Texas A&M University campus advertisement",
+                AlternateText = "Students walking together on a sunny college campus",
                 IsActive = true,
                 CreatedAtUtc = DateTime.UtcNow
             });
