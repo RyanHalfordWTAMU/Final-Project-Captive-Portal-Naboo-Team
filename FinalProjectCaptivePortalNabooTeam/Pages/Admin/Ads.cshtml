@@ -51,6 +51,18 @@
 <section aria-labelledby="saved-ads-heading">
     <h2 id="saved-ads-heading">Saved advertisements</h2>
 
+    @if (Model.AdToDelete is { } pendingDelete)
+    {
+        <section aria-labelledby="delete-ad-heading">
+            <h3 id="delete-ad-heading">Delete @pendingDelete.Name?</h3>
+            <form method="post" asp-page-handler="Delete">
+                <input type="hidden" name="adId" value="@pendingDelete.Id" />
+                <button type="submit">Confirm delete</button>
+                <a asp-page="./Ads">Cancel</a>
+            </form>
+        </section>
+    }
+
     @if (Model.SavedAds.Count == 0)
     {
         <p>No advertisements have been saved.</p>
@@ -77,6 +89,10 @@
                                 <input type="hidden" name="adId" value="@savedAd.Id" />
                                 <input type="hidden" name="isActive" value="@(savedAd.IsActive ? "false" : "true")" />
                                 <button type="submit" aria-label="@action @savedAd.Name">@action</button>
+                            </form>
+                            <form method="get" asp-page="./Ads">
+                                <input type="hidden" name="confirmDeleteId" value="@savedAd.Id" />
+                                <button type="submit" aria-label="Delete @savedAd.Name">Delete</button>
                             </form>
                         </td>
                     </tr>

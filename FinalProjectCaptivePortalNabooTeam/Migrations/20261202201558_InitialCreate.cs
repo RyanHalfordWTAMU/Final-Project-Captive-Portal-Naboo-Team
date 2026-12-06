@@ -29,6 +29,16 @@ namespace FinalProjectCaptivePortalNabooTeam.Migrations
                     table.PrimaryKey("PK_Advertisements", x => x.Id);
                 });
 
+            // Seed only when the database is created so deleted ads stay deleted.
+            migrationBuilder.Sql("""
+                INSERT INTO Advertisements
+                    (Name, ImageReference, Description, AlternateText, IsActive, CreatedAtUtc)
+                VALUES
+                    ('WTAMU Campus', '/images/WTAMU-Campus.png',
+                     'Discover life and learning at West Texas A&M University.',
+                     'Students walking together on a sunny college campus', 1, CURRENT_TIMESTAMP);
+                """);
+
             migrationBuilder.CreateTable(
                 name: "GuestSubmissions",
                 columns: table => new

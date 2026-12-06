@@ -66,7 +66,7 @@ public sealed class DataServiceTests
     }
 
     [Fact]
-    public async Task DatabaseSeederAddsMissingBundledAdvertisementWithoutReplacingExistingAds()
+    public async Task DatabaseSeederPreservesExistingAdsWithoutAddingBundledAdvertisement()
     {
         await using var connection = OpenInMemoryConnection();
         await using var db = await CreateContextAsync(connection);
@@ -78,11 +78,7 @@ public sealed class DataServiceTests
         await DatabaseSeeder.SeedAsync(db);
 
         var advertisements = await service.GetAllAsync();
-        Assert.Equal(2, advertisements.Count);
-        Assert.Contains(advertisements, ad => ad.Name == "Uploaded ad");
-        Assert.Contains(advertisements, ad =>
-            ad.Name == "WTAMU Campus" &&
-            ad.ImageReference == "/images/WTAMU-Campus.png");
+        Assert.Equal("Uploaded ad", Assert.Single(advertisements).Name);
     }
 
     [Fact]

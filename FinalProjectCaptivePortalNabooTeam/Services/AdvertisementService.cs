@@ -43,6 +43,66 @@ public sealed class AdvertisementService(
     public Task<Advertisement?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
         db.Advertisements.AsNoTracking().SingleOrDefaultAsync(ad => ad.Id == id, cancellationToken);
 
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var advertisement = await db.Advertisements.SingleOrDefaultAsync(ad => ad.Id == id, cancellationToken);
+        if (advertisement is null)
+        {
+            return false;
+        }
+
+        var fileName = advertisement.StoredFileName;
+        Advertisement? survivor = null;
+        if (fileName is not null && fileName == Path.GetFileName(fileName) &&
+            Guid.TryParseExact(Path.GetFileNameWithoutExtension(fileName), "N", out _))
+        {
+            var references = await db.Advertisements
+                .Where(ad => ad.Id != id)
+                .OrderBy(ad => ad.Id)
+                .ToListAsync(cancellationToken);
+            survivor = references.FirstOrDefault(ad => ReferencesUpload(ad.ImageReference, fileName));
+        }
+        else
+        {
+            fileName = null;
+        }
+
+        db.Advertisements.Remove(advertisement);
+        // Release the unique filename before assigning it to the surviving ad.
+        await db.SaveChangesAsync(cancellationToken);
+        if (survivor is not null)
+        {
+            survivor.StoredFileName = fileName;
+            survivor.ContentType = advertisement.ContentType;
+            survivor.Width = advertisement.Width;
+            survivor.Height = advertisement.Height;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        if (fileName is not null && survivor is null)
+        {
+            DeleteUploadFile(Path.Combine(storage.DirectoryPath, fileName));
+        }
+
+        return true;
+    }
+
+    private static bool ReferencesUpload(string imageReference, string fileName)
+    {
+        // Resolve the URL as the guest page does, and compare only the image route and filename.
+        if (!Uri.TryCreate(new Uri("https://portal.invalid/"), imageReference, out var uri))
+        {
+            return false;
+        }
+
+        var path = Uri.UnescapeDataString(uri.AbsolutePath).TrimEnd('/');
+        var prefix = PortalContract.Routes.AdImages + "/";
+        return path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+            path.AsSpan(prefix.Length).SequenceEqual(fileName);
+    }
+
     public async Task<AdUploadResult> UploadAsync(
         AdUpload upload, CancellationToken cancellationToken = default)
     {
