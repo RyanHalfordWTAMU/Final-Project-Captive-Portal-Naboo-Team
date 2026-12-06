@@ -2,50 +2,624 @@
 @model IndexModel
 @using FinalProjectCaptivePortalNabooTeam.Contracts
 @{
-    ViewData["Title"] = "WTAMU Guest Wi-Fi";
+    ViewData["Title"] = "Guest Portal Registration";
 }
 
-<main>
-    <h1>WTAMU Guest Wi-Fi</h1>
-
-    @if (!string.IsNullOrEmpty(Model.Feedback))
-    {
-        <p role="status">@Model.Feedback</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- PBI-1: Use device width and an initial scale suitable for mobile guests. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ViewData["Title"]</title>
+  <style>
+    /* PBI-1: Brand colors and shared status colors keep the portal consistent. */
+    :root {
+      --brand-primary: #1d4ed8;
+      --brand-primary-hover: #1e40af;
+      --brand-bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --border-color: #d1d5db;
+      --error-color: #dc2626;
+      --error-bg: #fef2f2;
+      --success-color: #059669;
+      --success-bg: #ecfdf5;
     }
 
-    <form method="post">
-        <label for="email">Email address</label>
-        <input id="email" name="Email" type="email" value="@Model.Email" required />
+    /* PBI-1: Include borders and padding in element widths to prevent overflow. */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-        <label>
-            <input name="TermsAccepted" type="checkbox" value="true" required />
-            I accept the acceptable-use terms.
-        </label>
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--brand-bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
 
-        <button type="submit">Continue</button>
-    </form>
+    /* PBI-1: Mobile-first card with a maximum phone-friendly width. */
+    .portal-container {
+      width: 100%;
+      max-width: 430px;
+      margin: 8px 0;
+      padding: 24px 20px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .brand-header {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      line-height: 1.25;
+    }
+
+    .brand-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* PBI-5: Active advertisements are rendered by the server only if one exists. */
+    .ad-slot {
+      margin-bottom: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background-color: #f9fafb;
+    }
+
+    .ad-badge {
+      display: inline-block;
+      padding: 6px 12px 0;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .ad-image {
+      width: 100%;
+      height: 130px;
+      display: block;
+      margin-top: 6px;
+      object-fit: cover;
+    }
+
+    .ad-content {
+      padding: 12px;
+    }
+
+    .ad-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .ad-description {
+      margin: 0 0 10px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .ad-cta {
+      display: inline-block;
+      padding: 6px 0;
+      color: var(--brand-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* PBI-2 and PBI-4: Form fields and touch targets remain easy to use on phones. */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label.field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input[type="email"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      outline: none;
+      font-size: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="email"]:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    input[type="email"].input-error {
+      border-color: var(--error-color);
+      background-color: var(--error-bg);
+    }
+
+    .error-message {
+      display: none;
+      margin-top: 6px;
+      color: var(--error-color);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .terms-row input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      margin-top: 2px;
+      accent-color: var(--brand-primary);
+      cursor: pointer;
+    }
+
+    .terms-text {
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    /* PBI-3: The terms link opens an accessible modal and stays keyboard-visible. */
+    .terms-link-btn {
+      margin: 0;
+      padding: 4px 2px;
+      border: none;
+      background: none;
+      color: var(--brand-primary);
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus-visible {
+      background-color: var(--brand-primary-hover);
+    }
+
+    /* PBI-2: A success state replaces the form after server persistence succeeds. */
+    .confirmation-box {
+      display: none;
+      padding: 20px;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      background-color: var(--success-bg);
+      text-align: center;
+    }
+
+    .confirmation-box.visible {
+      display: block;
+    }
+
+    .confirmation-box h2 {
+      margin: 0 0 8px;
+      color: var(--success-color);
+      font-size: 1.25rem;
+    }
+
+    .confirmation-box p {
+      margin: 0 0 16px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .secondary-btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1.5px solid var(--brand-primary);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--brand-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* PBI-3: Fixed modal overlay remains scrollable within a phone-sized viewport. */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background-color: rgba(17, 24, 39, 0.6);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 400px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .modal-close-icon {
+      min-width: 44px;
+      min-height: 44px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      padding: 16px 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .modal-body h3 {
+      margin: 14px 0 4px;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .modal-body p {
+      margin: 0 0 10px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <main class="portal-container">
+    <!-- PBI-1: Branded mobile header. -->
+    <header class="brand-header">
+      <div class="brand-logo" aria-hidden="true">WT</div>
+      <h1>Welcome to Guest Portal</h1>
+      <p>Register your email below to connect and get started.</p>
+    </header>
 
     <p><a asp-page="@PortalContract.PageNames.AdminHome">Admin Dashboard</a></p>
 
+    <!-- PBI-5: Server-rendered active advertisement; no ad slot appears when none exist. -->
     @if (Model.Advertisements.Count > 0)
     {
-        <section aria-label="University advertisements">
-            @foreach (var advertisement in Model.Advertisements)
+        var advertisement = Model.Advertisements[0];
+        <section class="ad-slot" aria-label="Featured promotion">
+          <span class="ad-badge">Sponsored</span>
+          @if (!string.IsNullOrWhiteSpace(advertisement.ImageReference))
+          {
+              <img class="ad-image"
+                   src="@advertisement.ImageReference"
+                   alt="@(string.IsNullOrWhiteSpace(advertisement.AlternateText) ? advertisement.Name : advertisement.AlternateText)" />
+          }
+          <div class="ad-content">
+            <h2 class="ad-title">@advertisement.Name</h2>
+            @if (!string.IsNullOrWhiteSpace(advertisement.Description))
             {
-                <article>
-                    @if (!string.IsNullOrWhiteSpace(advertisement.ImageReference))
-                    {
-                        <img src="@advertisement.ImageReference"
-                             alt="@advertisement.AlternateText"
-                             style="max-width: 300px;" />
-                    }
-                    <h2>@advertisement.Name</h2>
-                    @if (!string.IsNullOrWhiteSpace(advertisement.Description))
-                    {
-                        <p>@advertisement.Description</p>
-                    }
-                </article>
+                <p class="ad-description">@advertisement.Description</p>
             }
+            @if (!string.IsNullOrWhiteSpace(advertisement.LinkUrl))
+            {
+                <a class="ad-cta" href="@advertisement.LinkUrl" target="_blank" rel="noopener noreferrer">Learn more</a>
+            }
+          </div>
         </section>
     }
-</main>
+
+    <!-- PBI-2: Registration form posts to the server for real database persistence. -->
+    <form id="registration-form" method="post" novalidate style="@(Model.IsRegistered ? "display:none;" : "")">
+      <div class="form-group">
+        <label class="field-label" for="guest-email">Email Address</label>
+        <input type="email"
+               id="guest-email"
+               name="Email"
+               value="@Model.Email"
+               placeholder="you@example.com"
+               autocomplete="email"
+               inputmode="email"
+               aria-describedby="email-error"
+               required />
+        <div id="email-error"
+             class="@(!Model.IsRegistered && !string.IsNullOrWhiteSpace(Model.Feedback) &&
+                      (string.IsNullOrWhiteSpace(Model.Email) ||
+                       Model.Feedback.Contains("email", StringComparison.OrdinalIgnoreCase))
+                         ? "error-message visible"
+                         : "error-message")"
+             role="alert">
+          @if (!Model.IsRegistered && !string.IsNullOrWhiteSpace(Model.Feedback) &&
+               (string.IsNullOrWhiteSpace(Model.Email) || Model.Feedback.Contains("email", StringComparison.OrdinalIgnoreCase)))
+          {
+              @Model.Feedback
+          }
+        </div>
+      </div>
+
+      <!-- PBI-3 and PBI-4: Terms are viewable and acceptance starts unchecked. -->
+      <div class="form-group">
+        <div class="terms-row">
+          <input type="checkbox"
+                 id="terms-checkbox"
+                 name="TermsAccepted"
+                 value="true"
+                 aria-describedby="terms-error" />
+          <div class="terms-text">
+            <label for="terms-checkbox">I have read and agree to the </label>
+            <button type="button" id="open-terms-btn" class="terms-link-btn">Terms of Service</button>.
+          </div>
+        </div>
+        <div id="terms-error"
+             class="@(!Model.IsRegistered && !string.IsNullOrWhiteSpace(Model.Feedback) &&
+                      Model.Feedback.Contains("terms", StringComparison.OrdinalIgnoreCase)
+                         ? "error-message visible"
+                         : "error-message")"
+             role="alert">
+          @if (!Model.IsRegistered && !string.IsNullOrWhiteSpace(Model.Feedback) &&
+               Model.Feedback.Contains("terms", StringComparison.OrdinalIgnoreCase))
+          {
+              @Model.Feedback
+          }
+        </div>
+      </div>
+
+      @if (!Model.IsRegistered && !string.IsNullOrWhiteSpace(Model.Feedback))
+      {
+          <noscript><p class="error-message visible" role="alert">@Model.Feedback</p></noscript>
+      }
+
+      <button type="submit" class="submit-btn">Complete Registration</button>
+    </form>
+
+    <!-- PBI-2: Success confirmation is visible only after persistence succeeds. -->
+    <section id="confirmation-box"
+             class="confirmation-box @(Model.IsRegistered ? "visible" : "")"
+             aria-live="polite">
+      <h2>You're Registered!</h2>
+      <p id="confirmation-message">
+        @if (Model.IsRegistered)
+        {
+            @("Thanks! " + Model.RegisteredEmail + " has been registered.")
+        }
+      </p>
+      <button type="button" id="reset-demo-btn" class="secondary-btn">Register Another Email</button>
+    </section>
+  </main>
+
+  <!-- PBI-3: Terms modal overlay preserves form values when closed. -->
+  <div id="terms-modal"
+       class="modal-backdrop"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="terms-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="terms-modal-title">Terms of Service</h2>
+        <button type="button"
+                id="close-terms-x"
+                class="modal-close-icon"
+                aria-label="Close Terms of Service">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Effective Date:</strong> January 1, 2026</p>
+        <h3>1. Acceptance of Terms</h3>
+        <p>By accessing and registering on the Guest Portal, you agree to comply with and be bound by these Terms of Service.</p>
+        <h3>2. Acceptable Use</h3>
+        <p>You agree to use this service lawfully and refrain from activity that disrupts network performance or other guests' access.</p>
+        <h3>3. Email Collection &amp; Privacy</h3>
+        <p>Your email is collected to grant portal access, manage guest sessions, and provide service-related notifications.</p>
+        <h3>4. Modifications</h3>
+        <p>We reserve the right to update these terms. Continued use of the portal constitutes acceptance of updated terms.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="close-terms-btn" class="submit-btn">Return to Registration</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PBI-2 and PBI-4: Cache form elements once so validation and reset behavior are consistent.
+    const form = document.getElementById("registration-form");
+    const emailInput = document.getElementById("guest-email");
+    const emailError = document.getElementById("email-error");
+    const termsCheckbox = document.getElementById("terms-checkbox");
+    const termsError = document.getElementById("terms-error");
+    const confirmationBox = document.getElementById("confirmation-box");
+    const resetDemoBtn = document.getElementById("reset-demo-btn");
+
+    // PBI-2: Require a single separator, local text, and a domain suffix.
+    function isValidEmail(emailValue) {
+      const parts = emailValue.split("@@");
+      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+        return false;
+      }
+      const domainParts = parts[1].split(".");
+      return domainParts.length >= 2 &&
+        domainParts.every((part) => part.length > 0) &&
+        domainParts[domainParts.length - 1].length >= 2;
+    }
+
+    // PBI-2 and PBI-4: Display one inline error and mark the related input for assistive technology.
+    function showError(errorElement, message, inputElement = null) {
+      errorElement.textContent = message;
+      errorElement.classList.add("visible");
+      if (inputElement) {
+        inputElement.classList.add("input-error");
+        inputElement.setAttribute("aria-invalid", "true");
+      }
+    }
+
+    // PBI-2 and PBI-4: Clear an inline error as the guest corrects the field.
+    function clearError(errorElement, inputElement = null) {
+      errorElement.textContent = "";
+      errorElement.classList.remove("visible");
+      if (inputElement) {
+        inputElement.classList.remove("input-error");
+        inputElement.removeAttribute("aria-invalid");
+      }
+    }
+
+    emailInput.addEventListener("input", () => clearError(emailError, emailInput));
+    termsCheckbox.addEventListener("change", () => clearError(termsError));
+
+    // PBI-2 and PBI-4: Client validation provides immediate feedback, then the server revalidates and persists.
+    form.addEventListener("submit", (event) => {
+      const emailValue = emailInput.value.trim();
+      let isValid = true;
+
+      if (!emailValue) {
+        showError(emailError, "Please enter your email address.", emailInput);
+        isValid = false;
+      } else if (!isValidEmail(emailValue)) {
+        showError(emailError, "Please enter a valid email address (for example, name@example.com).", emailInput);
+        isValid = false;
+      } else {
+        clearError(emailError, emailInput);
+      }
+
+      if (!termsCheckbox.checked) {
+        showError(termsError, "You must accept the Terms of Service before submitting.");
+        isValid = false;
+      } else {
+        clearError(termsError);
+      }
+
+      if (!isValid) {
+        event.preventDefault();
+      }
+    });
+
+    // PBI-2: Reset the client UI so another guest can register.
+    resetDemoBtn.addEventListener("click", () => {
+      form.reset();
+      termsCheckbox.checked = false;
+      clearError(emailError, emailInput);
+      clearError(termsError);
+      confirmationBox.classList.remove("visible");
+      form.style.display = "block";
+      emailInput.focus();
+    });
+
+    // PBI-3: Modal controls preserve the entered email and restore focus when closed.
+    const termsModal = document.getElementById("terms-modal");
+    const openTermsBtn = document.getElementById("open-terms-btn");
+    const closeTermsX = document.getElementById("close-terms-x");
+    const closeTermsBtn = document.getElementById("close-terms-btn");
+
+    function openTermsModal() {
+      termsModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      closeTermsBtn.focus();
+    }
+
+    function closeTermsModal() {
+      termsModal.classList.remove("open");
+      document.body.style.overflow = "";
+      openTermsBtn.focus();
+    }
+
+    openTermsBtn.addEventListener("click", openTermsModal);
+    closeTermsX.addEventListener("click", closeTermsModal);
+    closeTermsBtn.addEventListener("click", closeTermsModal);
+
+    termsModal.addEventListener("click", (event) => {
+      if (event.target === termsModal) {
+        closeTermsModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && termsModal.classList.contains("open")) {
+        closeTermsModal();
+      }
+    });
+
+    // PBI-4: Explicitly ensure the terms checkbox is unchecked on initial load.
+    termsCheckbox.checked = false;
+  </script>
+</body>
+</html>
