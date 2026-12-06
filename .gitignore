@@ -2,6 +2,7 @@
 **/obj/
 
 *.db
+!FinalProjectCaptivePortalNabooTeam/captive-portal.db
 *.db-shm
 *.db-wal
 
