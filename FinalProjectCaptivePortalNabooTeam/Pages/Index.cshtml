@@ -117,6 +117,56 @@
       object-fit: contain;
     }
 
+    .ad-slide {
+      display: none;
+    }
+
+    .ad-slide.is-active {
+      display: block;
+    }
+
+    .ad-carousel {
+      position: relative;
+    }
+
+    .ad-carousel-arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 1;
+      display: flex;
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0 3px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.72);
+      color: #ffffff;
+      font-size: 1.75rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .ad-carousel-arrow:hover,
+    .ad-carousel-arrow:focus-visible {
+      background: var(--brand-primary);
+    }
+
+    .ad-carousel-arrow:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .ad-carousel-arrow.previous {
+      left: 8px;
+    }
+
+    .ad-carousel-arrow.next {
+      right: 8px;
+    }
+
     .ad-content {
       padding: 12px;
     }
@@ -369,24 +419,56 @@
     <!-- PBI-5: Server-rendered active advertisement; no ad slot appears when none exist. -->
     @if (Model.Advertisements.Count > 0)
     {
-        var advertisement = Model.Advertisements[0];
         <section class="ad-slot" aria-label="Featured promotion">
-          <span class="ad-badge">Sponsored</span>
-          @if (!string.IsNullOrWhiteSpace(advertisement.ImageReference))
-          {
-              <img class="ad-image"
-                   src="@advertisement.ImageReference"
-                   alt="@(string.IsNullOrWhiteSpace(advertisement.AlternateText) ? advertisement.Name : advertisement.AlternateText)" />
-          }
-          <div class="ad-content">
-            <h2 class="ad-title">@advertisement.Name</h2>
-            @if (!string.IsNullOrWhiteSpace(advertisement.Description))
+          <div id="ad-carousel"
+               class="ad-carousel"
+               role="region"
+               aria-label="Featured promotions"
+               aria-roledescription="carousel">
+            @for (var index = 0; index < Model.Advertisements.Count; index++)
             {
-                <p class="ad-description">@advertisement.Description</p>
+                var advertisement = Model.Advertisements[index];
+                <article class="ad-slide @(index == 0 ? "is-active" : "")"
+                         role="group"
+                         aria-roledescription="slide"
+                         aria-label="@(index + 1) of @Model.Advertisements.Count"
+                         aria-hidden="@(index == 0 ? "false" : "true")">
+                  <span class="ad-badge">Sponsored</span>
+                  @if (!string.IsNullOrWhiteSpace(advertisement.ImageReference))
+                  {
+                      <img class="ad-image"
+                           src="@advertisement.ImageReference"
+                           alt="@(string.IsNullOrWhiteSpace(advertisement.AlternateText) ? advertisement.Name : advertisement.AlternateText)" />
+                  }
+                  <div class="ad-content">
+                    <h2 class="ad-title">@advertisement.Name</h2>
+                    @if (!string.IsNullOrWhiteSpace(advertisement.Description))
+                    {
+                        <p class="ad-description">@advertisement.Description</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(advertisement.LinkUrl))
+                    {
+                        <a class="ad-cta" href="@advertisement.LinkUrl" target="_blank" rel="noopener noreferrer">Learn more</a>
+                    }
+                  </div>
+                </article>
             }
-            @if (!string.IsNullOrWhiteSpace(advertisement.LinkUrl))
+            @if (Model.Advertisements.Count > 1)
             {
-                <a class="ad-cta" href="@advertisement.LinkUrl" target="_blank" rel="noopener noreferrer">Learn more</a>
+                <button type="button"
+                        id="ad-previous"
+                        class="ad-carousel-arrow previous"
+                        aria-label="Previous advertisement; pause rotation for one minute"
+                        title="Previous advertisement; pause rotation for one minute">
+                  <span aria-hidden="true">&lsaquo;</span>
+                </button>
+                <button type="button"
+                        id="ad-next"
+                        class="ad-carousel-arrow next"
+                        aria-label="Next advertisement; pause rotation for one minute"
+                        title="Next advertisement; pause rotation for one minute">
+                  <span aria-hidden="true">&rsaquo;</span>
+                </button>
             }
           </div>
         </section>
@@ -510,6 +592,116 @@
     const termsError = document.getElementById("terms-error");
     const confirmationBox = document.getElementById("confirmation-box");
     const resetDemoBtn = document.getElementById("reset-demo-btn");
+
+    const adCarousel = document.getElementById("ad-carousel");
+    if (adCarousel) {
+      const adSlides = Array.from(adCarousel.querySelectorAll(".ad-slide"));
+      if (adSlides.length > 1) {
+        const adCarouselRegion = adCarousel.parentElement;
+        const previousAdBtn = document.getElementById("ad-previous");
+        const nextAdBtn = document.getElementById("ad-next");
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let currentAdIndex = 0;
+        let rotationTimer = null;
+        let manualPauseTimer = null;
+        let userPausedRotation = prefersReducedMotion.matches;
+        let pointerOverCarousel = false;
+        let focusWithinCarousel = false;
+        let interactionPausedRotation = false;
+
+        function stopAdRotation() {
+          if (rotationTimer !== null) {
+            window.clearInterval(rotationTimer);
+            rotationTimer = null;
+          }
+        }
+
+        function startAdRotation() {
+          if (rotationTimer === null &&
+              manualPauseTimer === null &&
+              !userPausedRotation &&
+              !interactionPausedRotation &&
+              !document.hidden) {
+            rotationTimer = window.setInterval(() => showAdvertisement(currentAdIndex + 1), 10000);
+          }
+        }
+
+        function showAdvertisement(index) {
+          currentAdIndex = (index + adSlides.length) % adSlides.length;
+          adSlides.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === currentAdIndex;
+            slide.classList.toggle("is-active", isActive);
+            slide.setAttribute("aria-hidden", String(!isActive));
+          });
+        }
+
+        function navigateAdvertisement(index) {
+          showAdvertisement(index);
+          stopAdRotation();
+          if (manualPauseTimer !== null) {
+            window.clearTimeout(manualPauseTimer);
+          }
+          manualPauseTimer = window.setTimeout(() => {
+            manualPauseTimer = null;
+            startAdRotation();
+          }, 60000);
+          pointerOverCarousel = false;
+          focusWithinCarousel = false;
+          updateInteractionPause();
+        }
+
+        function updateInteractionPause() {
+          interactionPausedRotation = pointerOverCarousel || focusWithinCarousel;
+          if (interactionPausedRotation) {
+            stopAdRotation();
+          } else {
+            startAdRotation();
+          }
+        }
+
+        previousAdBtn.addEventListener("click", () => {
+          navigateAdvertisement(currentAdIndex - 1);
+        });
+        nextAdBtn.addEventListener("click", () => {
+          navigateAdvertisement(currentAdIndex + 1);
+        });
+        adCarouselRegion.addEventListener("mouseenter", () => {
+          pointerOverCarousel = true;
+          updateInteractionPause();
+        });
+        adCarouselRegion.addEventListener("mouseleave", () => {
+          pointerOverCarousel = false;
+          updateInteractionPause();
+        });
+        adCarouselRegion.addEventListener("focusin", () => {
+          focusWithinCarousel = true;
+          updateInteractionPause();
+        });
+        adCarouselRegion.addEventListener("focusout", (event) => {
+          if (!adCarouselRegion.contains(event.relatedTarget)) {
+            focusWithinCarousel = false;
+            updateInteractionPause();
+          }
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            stopAdRotation();
+          } else {
+            startAdRotation();
+          }
+        });
+        prefersReducedMotion.addEventListener("change", (event) => {
+          userPausedRotation = event.matches;
+          if (userPausedRotation) {
+            stopAdRotation();
+          } else {
+            startAdRotation();
+          }
+        });
+
+        startAdRotation();
+      }
+    }
 
     // PBI-2: Require a single separator, local text, and a domain suffix.
     function isValidEmail(emailValue) {
