@@ -16,6 +16,8 @@ public sealed class IndexModel(
     public bool TermsAccepted { get; set; }
 
     public string? Feedback { get; private set; }
+    public bool IsRegistered { get; private set; }
+    public string? RegisteredEmail { get; private set; }
     public IReadOnlyList<Advertisement> Advertisements { get; private set; } = [];
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
@@ -33,6 +35,17 @@ public sealed class IndexModel(
 
         Feedback = result.Message;
         Advertisements = await advertisementService.GetActiveAsync(cancellationToken);
+
+        // Only the confirmation state is shown after the shared service successfully
+        // validates and persists the guest submission.
+        if (result.Succeeded)
+        {
+            IsRegistered = true;
+            RegisteredEmail = Email.Trim();
+            Email = string.Empty;
+            TermsAccepted = false;
+        }
+
         return Page();
     }
 }
