@@ -66,6 +66,26 @@ public sealed class DataServiceTests
     }
 
     [Fact]
+    public async Task DatabaseSeederAddsMissingBundledAdvertisementWithoutReplacingExistingAds()
+    {
+        await using var connection = OpenInMemoryConnection();
+        await using var db = await CreateContextAsync(connection);
+        var service = new AdvertisementService(db, new AdImageStorage(Path.GetTempPath()),
+            NullLogger<AdvertisementService>.Instance);
+        await service.AddAsync("Uploaded ad", "/uploads/ads/uploaded-ad.png");
+
+        await DatabaseSeeder.SeedAsync(db);
+        await DatabaseSeeder.SeedAsync(db);
+
+        var advertisements = await service.GetAllAsync();
+        Assert.Equal(2, advertisements.Count);
+        Assert.Contains(advertisements, ad => ad.Name == "Uploaded ad");
+        Assert.Contains(advertisements, ad =>
+            ad.Name == "WTAMU Campus" &&
+            ad.ImageReference == "/images/WTAMU-Campus.png");
+    }
+
+    [Fact]
     public async Task SubmissionPersistsAcrossDatabaseContextRestarts()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), $"captive-portal-{Guid.NewGuid():N}.db");

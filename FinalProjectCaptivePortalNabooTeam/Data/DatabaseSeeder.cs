@@ -7,9 +7,9 @@ public static class DatabaseSeeder
 {
     public static async Task SeedAsync(ApplicationDbContext db)
     {
-        if (!await db.Advertisements.AnyAsync())
+        var seededAdvertisements = new[]
         {
-            db.Advertisements.Add(new Advertisement
+            new Advertisement
             {
                 Name = "WTAMU Campus",
                 ImageReference = "/images/WTAMU-Campus.png",
@@ -17,7 +17,16 @@ public static class DatabaseSeeder
                 AlternateText = "Students walking together on a sunny college campus",
                 IsActive = true,
                 CreatedAtUtc = DateTime.UtcNow
-            });
+            }
+        };
+
+        foreach (var advertisement in seededAdvertisements)
+        {
+            if (!await db.Advertisements.AnyAsync(
+                    existing => existing.ImageReference == advertisement.ImageReference))
+            {
+                db.Advertisements.Add(advertisement);
+            }
         }
 
         if (!await db.GuestSubmissions.AnyAsync())
